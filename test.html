@@ -1,0 +1,65 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>Sus Inspector — test page</title>
+    <style>
+      body { font-family: system-ui, sans-serif; max-width: 640px; margin: 40px auto; }
+      button { display: block; margin: 6px 0; padding: 8px 12px; font: inherit; cursor: pointer; }
+      h1 { font-size: 18px; }
+      p { color: #555; }
+    </style>
+  </head>
+  <body>
+    <h1>Sus Inspector — test page</h1>
+    <p>Load the extension, open this file, and click the buttons. The toolbar icon
+      badge updates, and the 🛡 on-page badge (bottom-left) lists each action.</p>
+
+    <!-- non-JS network requests: caught by the background webRequest logger -->
+    <img src="https://www.google-analytics.com/collect?v=1" width="1" height="1" alt="" />
+    <img src="https://example.com/pixel.gif" width="1" height="1" alt="" />
+
+    <input type="password" id="pw" placeholder="fake password field" />
+    <button onclick="fp()">Canvas + WebGL fingerprint</button>
+    <button onclick="audio()">Audio fingerprint</button>
+    <button onclick="navigator.geolocation.getCurrentPosition(()=>{},()=>{})">Request geolocation</button>
+    <button onclick="navigator.clipboard.readText().catch(()=>{})">Read clipboard</button>
+    <button onclick="thirdparty()">Fetch a third-party (example.com)</button>
+    <button onclick="navigator.sendBeacon('https://example.com/track','x')">Send a beacon</button>
+    <button onclick="rtc()">Open WebRTC</button>
+    <button onclick="store()">Set cookie + localStorage</button>
+    <button onclick="evalit()">Run eval()</button>
+
+    <script>
+      function fp() {
+        const c = document.createElement("canvas");
+        const x = c.getContext("2d");
+        x.fillText("fingerprint", 2, 2);
+        c.toDataURL();
+        try {
+          const gl = document.createElement("canvas").getContext("webgl");
+          const ext = gl.getExtension("WEBGL_debug_renderer_info");
+          gl.getParameter(ext ? ext.UNMASKED_RENDERER_WEBGL : 37446);
+        } catch (e) {}
+      }
+      function audio() {
+        try { new OfflineAudioContext(1, 44100, 44100); } catch (e) {}
+      }
+      function thirdparty() {
+        fetch("https://example.com/", { mode: "no-cors" }).catch(() => {});
+      }
+      function rtc() {
+        try { new RTCPeerConnection(); } catch (e) {}
+      }
+      function store() {
+        document.cookie = "trackId=abc123";
+        localStorage.setItem("trackId", "abc123");
+      }
+      function evalit() { eval("1+1"); }
+      // password keylogger
+      document.getElementById("pw").addEventListener("keydown", () => {});
+      // global keystroke listener
+      document.addEventListener("keydown", () => {});
+    </script>
+  </body>
+</html>
